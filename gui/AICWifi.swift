@@ -221,8 +221,12 @@ final class Model: ObservableObject {
         Task.detached {
             var err: String?
             if needSwitch {
-                // una sola password: sblocco (root) + firmware
-                err = runAsAdmin("cd \(q(P)) && ./src/aic_switch && ./src/aic_loadfw \(fwDir)")
+                // una sola password: sblocco (root) + firmware.
+                // "do shell script ... with administrator privileges" gira fuori dalla sessione
+                // dell'utente: lì, dopo il detach, macOS nega l'interfaccia USB ("out of
+                // resources"). launchctl asuser lo riporta nella sessione dell'utente (resta root),
+                // come sudo dal Terminale, dove lo sblocco funziona.
+                err = runAsAdmin("cd \(q(P)) && /bin/launchctl asuser \(getuid()) ./src/aic_switch && ./src/aic_loadfw \(fwDir)")
             } else {
                 let r = sh("./src/aic_loadfw \(fwDir)")
                 if r.code != 0 { err = r.out.split(separator: "\n").last.map(String.init) ?? "caricamento firmware fallito" }
