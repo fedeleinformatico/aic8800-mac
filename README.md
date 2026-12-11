@@ -79,6 +79,12 @@ Keep the app in the project folder: it finds the tools next to itself.
 (asks for the Mac password again: creating the network interface needs root).
 Wi-Fi passwords are stored in the macOS Keychain, only after a successful connection.
 
+**Known limitation:** the Mac password is asked every time (on each activation and each
+connection). The planned fix is a small privileged helper (LaunchDaemon) installed once:
+root-owned binaries in a protected system folder, accepting only three commands
+(activate, connect, disconnect) and only from the user who installed it, removable from
+the app. Not implemented yet.
+
 **Command line**, from the project folder:
 
 ```bash
@@ -123,3 +129,9 @@ Per iniziare: `scripts/get_firmware.sh`, poi `make -C src` e `gui/build.sh`, poi
 l'app *Wi-Fi AX1800* dalla barra dei menu. Stato: WPA2 e WPA3 provati e funzionanti
 (WPA3 su un hotspot Android; la variante SAE H2E non è implementata). Le note tecniche in `docs/` sono
 in italiano.
+
+Limite noto: l'app chiede la password del Mac a ogni attivazione e a ogni connessione.
+La soluzione prevista è un piccolo servizio da amministratore (LaunchDaemon) installato
+una volta sola: programmi di proprietà di root in una cartella di sistema protetta, solo
+tre comandi (attiva, connetti, disconnetti) accettati solo dall'utente che l'ha
+installato, disinstallabile dall'app. Non ancora fatto.
