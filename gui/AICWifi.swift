@@ -311,7 +311,7 @@ final class Model: ObservableObject {
                                        attributes: [.posixPermissions: 0o600])
         pendingSave = (n.ssid, password)
         Task.detached {
-            let err = runAsAdmin("cd \(q(P)) && (./src/aic_wifi > run/wifi.log 2>&1 < /dev/null &)")
+            let err = runAsAdmin("cd \(q(P)) && (./src/aic_wifi -v > run/wifi.log 2>&1 < /dev/null &)")
             await MainActor.run {
                 if let err = err {
                     self.phase = .idle; self.error = err == "Annullato" ? nil : err; self.pendingSave = nil

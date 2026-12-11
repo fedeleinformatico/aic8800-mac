@@ -19,7 +19,7 @@ installation network…). Only that network's subnet is routed through the dongl
 | Firmware upload | ✅ tested, no `sudo` |
 | Scan, 2.4 + 5 GHz | ✅ tested |
 | WPA2-Personal (CCMP), mixed WPA2/WPA3 networks | ✅ tested, incl. DHCP and traffic |
-| WPA3-Personal only (SAE, PMF) | ⚠️ implemented, **not yet tested on a real network** |
+| WPA3-Personal only (SAE hunting-and-pecking, PMF/IGTK) | ✅ tested on an Android hotspot, incl. DHCP and traffic |
 | Menu bar app | ✅ tested |
 | IPv6, SAE H2E, A-MSDU RX, RX reordering, roaming | ❌ not implemented |
 
@@ -120,6 +120,6 @@ di sistema: il Wi-Fi interno resta sulla rete con internet, la chiavetta si coll
 un'altra rete e solo quella sottorete passa da lei.
 
 Per iniziare: `scripts/get_firmware.sh`, poi `make -C src` e `gui/build.sh`, poi apri
-l'app *Wi-Fi AX1800* dalla barra dei menu. Stato: WPA2 provato e funzionante, WPA3
-implementato ma non ancora provato su una rete reale. Le note tecniche in `docs/` sono
+l'app *Wi-Fi AX1800* dalla barra dei menu. Stato: WPA2 e WPA3 provati e funzionanti
+(WPA3 su un hotspot Android; la variante SAE H2E non è implementata). Le note tecniche in `docs/` sono
 in italiano.

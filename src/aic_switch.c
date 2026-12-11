@@ -6,6 +6,9 @@
 #include <libusb-1.0/libusb.h>
 #include <stdio.h>
 #include <string.h>
+#include <unistd.h>
+static FILE*logf;
+static void log_cb(libusb_context*c,enum libusb_log_level l,const char*m){(void)c;(void)l;fputs(m,logf);fflush(logf);}
 static void send_cbw(libusb_device_handle*h,unsigned char out,unsigned char in,unsigned char last){
   unsigned char cbw[31]={0x55,0x53,0x42,0x43, 0x87,0x65,0x43,0x21, 0,0,0,0, 0x00,0x00,0x10, 0xfd};
   cbw[30]=last;
@@ -16,12 +19,23 @@ static void send_cbw(libusb_device_handle*h,unsigned char out,unsigned char in,u
 }
 int main(void){
   libusb_context*ctx; libusb_init(&ctx);
-  libusb_device_handle*h=libusb_open_device_with_vid_pid(ctx,0x1111,0x1111);
+  // Diagnostica libusb completa in run/switch-debug.log: da AppleScript vedo solo l'ultima riga.
+  logf=fopen("run/switch-debug.log","w");
+  if(logf){ libusb_set_log_cb(NULL,log_cb,LIBUSB_LOG_CB_GLOBAL);
+            libusb_set_option(ctx,LIBUSB_OPTION_LOG_LEVEL,LIBUSB_LOG_LEVEL_DEBUG); }
+  libusb_device_handle*h=NULL;
+  for(int i=0;i<10 && !h;i++){ if(i) usleep(500000); h=libusb_open_device_with_vid_pid(ctx,0x1111,0x1111); }
   if(!h){fprintf(stderr,"chiavetta 1111:1111 non trovata (già sbloccata?)\n");return 1;}
-  int r=libusb_detach_kernel_driver(h,0);
-  printf("detach driver macOS: %s\n",libusb_error_name(r));
-  r=libusb_claim_interface(h,0);
-  if(r){fprintf(stderr,"claim fallito: %s (serve sudo)\n",libusb_error_name(r));return 1;}
+  // Da root il detach "cattura" la chiavetta facendola ri-enumerare: l'interfaccia ricompare
+  // dopo un po', e un claim immediato fallisce con LIBUSB_ERROR_OTHER. Quindi un solo detach
+  // e poi claim ripetuti sullo stesso handle (chiudere l'handle annullerebbe la cattura).
+  int rd=libusb_detach_kernel_driver(h,0);
+  printf("detach driver macOS: %s\n",libusb_error_name(rd));
+  int r=-1;
+  for(int i=0;i<20;i++){ usleep(300000); r=libusb_claim_interface(h,0); if(!r) break;
+    printf("claim tentativo %d: %s\n",i+1,libusb_error_name(r)); }
+  if(r){fprintf(stderr,"claim fallito: %s dopo il detach (%s): dettagli in run/switch-debug.log\n",
+                libusb_error_name(r),libusb_error_name(rd));return 1;}
   libusb_device*d=libusb_get_device(h); struct libusb_config_descriptor*c; libusb_get_active_config_descriptor(d,&c);
   unsigned char ep_out=0,ep_in=0; const struct libusb_interface_descriptor*a=&c->interface[0].altsetting[0];
   for(int i=0;i<a->bNumEndpoints;i++){unsigned char e=a->endpoint[i].bEndpointAddress;
