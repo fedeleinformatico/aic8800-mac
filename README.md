@@ -13,6 +13,14 @@ installation network…). Only that network's subnet is routed through the dongl
 > **Status: working prototype.** Tested on a MacBook Pro M4 (macOS 27) with one
 > AIC8800D80 dongle (chip revision U03). Use at your own risk.
 
+<p align="center">
+  <img src="docs/img/pannello-attiva.png" width="260" alt="Menu bar app: dongle to activate">
+  <img src="docs/img/pannello-reti.png" width="260" alt="Menu bar app: available networks">
+  <img src="docs/img/pannello-connessa.png" width="260" alt="Menu bar app: connected">
+</p>
+<p align="center"><sub>The menu bar app (Italian UI): activate the dongle, pick a network,
+connected. Sample data, not real networks.</sub></p>
+
 | Feature | Status |
 |---|---|
 | Mode switch (USB storage → Wi-Fi) | ✅ tested (needs `sudo`) |
