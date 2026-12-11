@@ -1,0 +1,14 @@
+# segreti e stato locale
+.env
+run/
+# firmware e driver Linux di terzi: si scaricano con scripts/get_firmware.sh
+riferimento/
+# compilati
+src/aic_switch
+src/aic_loadfw
+src/aic_scan
+src/aic_wifi
+src/*.tmp
+src/.prove/
+Wi-Fi AX1800.app/
+.DS_Store
