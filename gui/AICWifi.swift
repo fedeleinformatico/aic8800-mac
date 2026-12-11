@@ -505,12 +505,54 @@ struct PanelView: View {
     }
 }
 
+// Solo per le schermate del README: una barra dei menu generica (niente app né dati reali)
+// con l'icona dell'app evidenziata e il pannello aperto sotto, come appare sul Mac.
+struct MenuBarScene: View {
+    let panel: AnyView
+    var body: some View {
+        ZStack(alignment: .topTrailing) {
+            LinearGradient(colors: [Color(red: 0.16, green: 0.22, blue: 0.42), Color(red: 0.45, green: 0.30, blue: 0.55)],
+                           startPoint: .topLeading, endPoint: .bottomTrailing)
+            VStack(spacing: 0) {
+                HStack(spacing: 18) {
+                    Image(systemName: "apple.logo")
+                    Text("Finder").fontWeight(.bold)
+                    Text("Archivio"); Text("Modifica"); Text("Vista")
+                    Spacer()
+                    Image(systemName: "wifi.circle.fill")
+                        .padding(.horizontal, 8).padding(.vertical, 3)
+                        .background(RoundedRectangle(cornerRadius: 5).fill(.white.opacity(0.28)))
+                    Image(systemName: "battery.75percent")
+                    Image(systemName: "wifi")
+                    Image(systemName: "magnifyingglass")
+                    Image(systemName: "switch.2")
+                    Text("gio 11 dic  18:30")
+                }
+                .font(.system(size: 14)).foregroundStyle(.white)
+                .padding(.horizontal, 16).frame(height: 30)
+                .background(.black.opacity(0.25))
+                Spacer()
+            }
+            panel
+                .frame(width: 340)
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(.white.opacity(0.15)))
+                .shadow(color: .black.opacity(0.45), radius: 18, y: 8)
+                .padding(.top, 36).padding(.trailing, 131)
+        }
+        .frame(width: 820, height: 405)
+        .environment(\.colorScheme, .dark)
+    }
+}
+
 // Modalità di prova: "--snapshot <cartella>" disegna il pannello in alcuni stati e salva i PNG.
 @MainActor func snapshots(to dir: String) {
-    func save(_ name: String, _ setup: (Model) -> Void) {
+    func save(_ name: String, inMenuBar: Bool = false, _ setup: (Model) -> Void) {
         let m = Model(preview: true); setup(m)
         // finestra vera fuori schermo: ImageRenderer non disegna ScrollView e campi AppKit
-        let host = NSHostingView(rootView: PanelView(m: m).background(Color(nsColor: .windowBackgroundColor)))
+        let panel = PanelView(m: m).background(Color(nsColor: .windowBackgroundColor))
+        let host = inMenuBar ? NSHostingView(rootView: AnyView(MenuBarScene(panel: AnyView(panel))))
+                             : NSHostingView(rootView: AnyView(panel))
         let size = host.fittingSize
         let win = NSWindow(contentRect: NSRect(x: -3000, y: -3000, width: size.width, height: size.height),
                            styleMask: .borderless, backing: .buffered, defer: false)
@@ -533,6 +575,7 @@ struct PanelView: View {
 
     4 reti trovate
     """)
+    save("0_barra_dei_menu", inMenuBar: true) { $0.dongle = .ready; $0.connectedSSID = "Laboratorio"; $0.ip = "192.168.50.23"; $0.iface = "utun5"; $0.subnet = "192.168.50.0/24"; $0.gateway = "192.168.50.1"; $0.phase = .connected }
     save("1_da_attivare") { $0.dongle = .disk }
     save("2_reti") { $0.dongle = .ready; $0.networks = nets; $0.selected = nets.first; $0.password = "segreto123" }
     save("3_connessione") { $0.dongle = .ready; $0.connectedSSID = "Laboratorio"; $0.phase = .connecting("Verifico la password…") }
